@@ -1,0 +1,79 @@
+@page "/study"
+@inject IStudyService StudyService
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Study Tracker</h3>
+        <button class="btn btn-primary">
+            <span class="oi oi-plus" aria-hidden="true"></span> Add Course
+        </button>
+    </div>
+
+    <div class="row">
+        @if (!courses.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-info">No courses tracked yet. Time to learn something new!</div>
+            </div>
+        }
+        else
+        {
+            @foreach (var course in courses)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title fw-bold mb-0">@course.CourseName</h5>
+                                <span class="badge bg-@GetStatusColor(course.Status) rounded-pill">@course.Status</span>
+                            </div>
+                            <h6 class="card-subtitle mb-3 text-muted">@course.Provider</h6>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small text-muted mb-1">
+                                    <span>Progress</span>
+                                    <span>@course.CompletedModules / @course.TotalModules Modules</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         style="width: @(course.ProgressPercentage)%" 
+                                         aria-valuenow="@course.CompletedModules" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="@course.TotalModules">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(course.Notes))
+                            {
+                                <p class="card-text small text-muted">@course.Notes</p>
+                            }
+                        </div>
+                        <div class="card-footer bg-white border-top-0 d-flex justify-content-end">
+                            <button class="btn btn-sm btn-outline-primary me-2">Update Progress</button>
+                            <button class="btn btn-sm btn-outline-secondary">Edit</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private IEnumerable<StudyCourse> courses = new List<StudyCourse>();
+
+    protected override void OnInitialized()
+    {
+        courses = StudyService.GetCourses();
+    }
+
+    private string GetStatusColor(CourseStatus status) => status switch
+    {
+        CourseStatus.NotStarted => "secondary",
+        CourseStatus.InProgress => "primary",
+        CourseStatus.Completed => "success",
+        CourseStatus.Paused => "warning text-dark",
+        _ => "secondary"
+    };
+}

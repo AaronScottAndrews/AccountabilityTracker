@@ -1,0 +1,86 @@
+﻿@page "/"
+@inject IJobService JobService
+@inject IStudyService StudyService
+
+<PageTitle>Dashboard | Accountability Tracker</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="mb-5 text-center">
+        <h1 class="display-5 fw-bold text-primary">Welcome, Future You.</h1>
+        <p class="lead text-muted">Stay accountable. Track your progress. Achieve your goals.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Job Hunt Summary -->
+        <div class="col-md-6">
+            <div class="card shadow border-0 h-100 card-hover-effect">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-square bg-primary text-white rounded-3 me-3 p-3">
+                            <span class="bi bi-briefcase-fill fs-4"></span>
+                        </div>
+                        <h2 class="card-title h4 mb-0">Job Hunt</h2>
+                    </div>
+                    <div class="row text-center mt-4">
+                        <div class="col-6">
+                            <h3 class="display-6 fw-bold text-dark">@jobCount</h3>
+                            <span class="text-muted text-uppercase small fw-bold">Active Applications</span>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="display-6 fw-bold text-warning">@interviewsCount</h3>
+                            <span class="text-muted text-uppercase small fw-bold">Interviews</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 p-3 text-center">
+                    <a href="jobs" class="btn btn-outline-primary stretched-link">View Applications</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Summary -->
+        <div class="col-md-6">
+            <div class="card shadow border-0 h-100 card-hover-effect">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-square bg-success text-white rounded-3 me-3 p-3">
+                            <span class="bi bi-book-fill fs-4"></span>
+                        </div>
+                        <h2 class="card-title h4 mb-0">Study Tracker</h2>
+                    </div>
+                    <div class="row text-center mt-4">
+                        <div class="col-6">
+                            <h3 class="display-6 fw-bold text-dark">@activeCoursesCount</h3>
+                            <span class="text-muted text-uppercase small fw-bold">Courses In Progress</span>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="display-6 fw-bold text-success">@totalModulesCompleted</h3>
+                            <span class="text-muted text-uppercase small fw-bold">Modules Completed</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 p-3 text-center">
+                    <a href="study" class="btn btn-outline-success stretched-link">Track Progress</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int jobCount;
+    private int interviewsCount;
+    private int activeCoursesCount;
+    private int totalModulesCompleted;
+
+    protected override void OnInitialized()
+    {
+        var jobs = JobService.GetJobs();
+        jobCount = jobs.Count(j => j.Status != JobStatus.Rejected && j.Status != JobStatus.Ghosted);
+        interviewsCount = jobs.Count(j => j.Status == JobStatus.Interviewing);
+
+        var courses = StudyService.GetCourses();
+        activeCoursesCount = courses.Count(c => c.Status == CourseStatus.InProgress);
+        totalModulesCompleted = courses.Sum(c => c.CompletedModules);
+    }
+}
